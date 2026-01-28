@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Nota Deseada</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --sidebar-width: 250px;
+            --border-radius: 8px;
+            --transition-speed: 0.3s;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        /* Menú lateral */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--primary-color) 0%, #1a2530 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 3px 0 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: all var(--transition-speed) ease;
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .sidebar-header h2 {
+            margin-bottom: 5px;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .sidebar-header p {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        .menu {
+            list-style: none;
+            padding: 20px 0;
+            flex-grow: 1;
+        }
+
+        .menu li {
+            margin-bottom: 5px;
+        }
+
+        .menu a {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .menu a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: var(--secondary-color);
+        }
+
+        .menu a.active {
+            background-color: rgba(52, 152, 219, 0.2);
+            color: white;
+            border-left-color: var(--secondary-color);
+        }
+
+        .menu-icon {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            font-size: 0.8rem;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0.7;
+        }
+
+        /* Contenido principal */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            font-size: 2rem;
+        }
+
+        .toggle-sidebar {
+            display: none;
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        /* Tarjetas de contenido */
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+            margin-bottom: 30px;
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-color);
+        }
+
+        /* Formulario de entrada */
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .input-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .input-field {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .input-field input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .input-field input:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+        }
+
+        /* Botones */
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 14px 25px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+
+        .btn-accent {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-accent:hover {
+            background-color: #c0392b;
+        }
+
+        /* Resultado */
+        .result-container {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            text-align: center;
+            margin-top: 30px;
+            border-left: 5px solid var(--secondary-color);
+        }
+
+        .result-title {
+            font-size: 1.2rem;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+
+        .result-value {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .result-note {
+            color: #7f8c8d;
+            font-style: italic;
+        }
+
+        /* Información */
+        .info-box {
+            background-color: #e8f4fc;
+            border-left: 5px solid var(--secondary-color);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-top: 30px;
+        }
+
+        .info-box h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .info-box ul {
+            padding-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        .info-box li {
+            margin-bottom: 8px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                height: 100vh;
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .toggle-sidebar {
+                display: block;
+            }
+
+            .input-row {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .input-field {
+                min-width: 100%;
+            }
+        }
+
+        /* Animaciones */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <!-- Menú lateral -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-calculator"></i> Calculadora</h2>
+            <p>Nota Deseada</p>
+        </div>
+        
+        <ul class="menu">
+            <li><a href="#calculadora" class="active" id="calc-link"><i class="menu-icon fas fa-calculator"></i> Calculadora</a></li>
+            <li><a href="#informacion" id="info-link"><i class="menu-icon fas fa-info-circle"></i> Información</a></li>
+            <li><a href="#formula" id="formula-link"><i class="menu-icon fas fa-square-root-alt"></i> Fórmula</a></li>
+            <li><a href="#instrucciones" id="instrucciones-link"><i class="menu-icon fas fa-list-ol"></i> Instrucciones</a></li>
+        </ul>
+        
+        <div class="sidebar-footer">
+            <p>&copy; 2023 Calculadora de Nota</p>
+            <p>Versión 1.0</p>
+        </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="main-content">
+        <div class="header">
+            <h1 id="page-title">Calculadora de Nota Deseada</h1>
+            <button class="toggle-sidebar" id="toggle-sidebar">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- Sección Calculadora -->
+        <section id="calculadora" class="card fade-in">
+            <h2><i class="fas fa-calculator"></i> Ingresa tus notas</h2>
+            <p>Introduce las notas de tus quices y parciales para calcular la nota que necesitas en el próximo examen.</p>
+            
+            <div class="input-group">
+                <div class="input-row">
+                    <div class="input-field">
+                        <label for="q1">Quiz 1 (0-5)</label>
+                        <input type="number" id="q1" min="0" max="5" step="0.01" placeholder="Ej: 4.2">
+                    </div>
+                    <div class="input-field">
+                        <label for="q2">Quiz 2 (0-5)</label>
+                        <input type="number" id="q2" min="0" max="5" step="0.01" placeholder="Ej: 3.8">
+                    </div>
+                    <div class="input-field">
+                        <label for="q3">Quiz 3 (0-5)</label>
+                        <input type="number" id="q3" min="0" max="5" step="0.01" placeholder="Ej: 4.5">
+                    </div>
+                    <div class="input-field">
+                        <label for="q4">Quiz 4 (0-5)</label>
+                        <input type="number" id="q4" min="0" max="5" step="0.01" placeholder="Ej: 3.5">
+                    </div>
+                </div>
+                
+                <div class="input-row">
+                    <div class="input-field">
+                        <label for="p1">Parcial 1 (0-5)</label>
+                        <input type="number" id="p1" min="0" max="5" step="0.01" placeholder="Ej: 3.0">
+                    </div>
+                    <div class="input-field">
+                        <label for="p2">Parcial 2 (0-5)</label>
+                        <input type="number" id="p2" min="0" max="5" step="0.01" placeholder="Ej: 4.0">
+                    </div>
+                    <div class="input-field">
+                        <label for="p3">Parcial 3 (0-5)</label>
+                        <input type="number" id="p3" min="0" max="5" step="0.01" placeholder="Ej: 3.7">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn btn-primary" id="calcular">
+                    <i class="fas fa-calculator"></i> Calcular Nota Necesaria
+                </button>
+                <button class="btn btn-secondary" id="limpiar">
+                    <i class="fas fa-eraser"></i> Limpiar Campos
+                </button>
+                <button class="btn btn-accent" id="ejemplo">
+                    <i class="fas fa-magic"></i> Cargar Ejemplo
+                </button>
+            </div>
+            
+            <div id="resultado" class="result-container" style="display: none;">
+                <div class="result-title">Nota que necesitas en el próximo examen:</div>
+                <div class="result-value" id="nota-resultado">0.000</div>
+                <div class="result-note" id="nota-mensaje"></div>
+            </div>
+        </section>
+
+        <!-- Sección Información -->
+        <section id="informacion" class="card" style="display: none;">
+            <h2><i class="fas fa-info-circle"></i> Información del Sistema</h2>
+            <p>Esta calculadora te ayuda a determinar la nota que necesitas en tu próximo examen para alcanzar la calificación deseada en tu curso.</p>
+            
+            <div class="info-box">
+                <h3>¿Cómo funciona?</h3>
+                <p>El sistema calcula la nota necesaria basándose en:</p>
+                <ul>
+                    <li><strong>4 Quices:</strong> Cada uno vale el 5% de la nota final (20% en total)</li>
+                    <li><strong>3 Parciales:</strong> Cada uno vale el 20% de la nota final (60% en total)</li>
+                    <li><strong>1 Examen final:</strong> Vale el 20% de la nota final</li>
+                </ul>
+                <p>La calculadora asume que deseas obtener una nota final de 3.0 (aprobación mínima).</p>
+            </div>
+        </section>
+
+        <!-- Sección Fórmula -->
+        <section id="formula" class="card" style="display: none;">
+            <h2><i class="fas fa-square-root-alt"></i> Fórmula de Cálculo</h2>
+            <p>La fórmula utilizada para calcular la nota necesaria es:</p>
+            
+            <div style="background-color: #f8f9fa; padding: 20px; border-radius: var(--border-radius); margin: 20px 0; font-family: monospace; font-size: 1.2rem; text-align: center;">
+                <strong>Nota necesaria = [3 - ((Q1+Q2+Q3+Q4)*0.05) - ((P1+P2+P3)*0.20)] / 0.20</strong>
+            </div>
+            
+            <p>Donde:</p>
+            <ul style="padding-left: 20px; margin-bottom: 20px;">
+                <li><strong>Q1, Q2, Q3, Q4:</strong> Notas de los quices (cada uno vale 5%)</li>
+                <li><strong>P1, P2, P3:</strong> Notas de los parciales (cada uno vale 20%)</li>
+                <li><strong>3:</strong> Nota final deseada (aprobación mínima)</li>
+                <li><strong>0.20:</strong> Porcentaje que vale el examen final (20%)</li>
+            </ul>
+            
+            <p>Esta fórmula despeja la variable "x" (nota del examen final) de la ecuación:</p>
+            <div style="background-color: #f8f9fa; padding: 15px; border-radius: var(--border-radius); margin: 20px 0; font-family: monospace; font-size: 1rem;">
+                3 = (Q1+Q2+Q3+Q4)*0.05 + (P1+P2+P3)*0.20 + x*0.20
+            </div>
+        </section>
+
+        <!-- Sección Instrucciones -->
+        <section id="instrucciones" class="card" style="display: none;">
+            <h2><i class="fas fa-list-ol"></i> Instrucciones de Uso</h2>
+            <p>Sigue estos pasos para usar la calculadora:</p>
+            
+            <ol style="padding-left: 20px; margin-bottom: 20px;">
+                <li><strong>Ingresa tus notas:</strong> Introduce las notas de tus 4 quices y 3 parciales en los campos correspondientes. Las notas deben estar en escala de 0 a 5.</li>
+                <li><strong>Haz clic en "Calcular":</strong> El sistema calculará automáticamente la nota que necesitas en tu próximo examen para alcanzar una nota final de 3.0.</li>
+                <li><strong>Interpreta el resultado:</strong> La calculadora te mostrará la nota necesaria en el examen final. Si el resultado es mayor a 5.0, significa que necesitas más del máximo para aprobar.</li>
+                <li><strong>Usa los botones adicionales:</strong> Puedes limpiar los campos o cargar un ejemplo para probar la calculadora.</li>
+            </ol>
+            
+            <div class="info-box">
+                <h3>Consejos</h3>
+                <ul>
+                    <li>Si la nota necesaria es mayor a 5.0, considera que necesitas mejorar en otros aspectos del curso.</li>
+                    <li>Recuerda que esta calculadora asume que el examen final vale el 20% de la nota total.</li>
+                    <li>Mantén un registro de tus notas durante el semestre para hacer cálculos periódicos.</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Elementos del DOM
+        const sidebar = document.getElementById('sidebar');
+        const toggleSidebarBtn = document.getElementById('toggle-sidebar');
+        const calcularBtn = document.getElementById('calcular');
+        const limpiarBtn = document.getElementById('limpiar');
+        const ejemploBtn = document.getElementById('ejemplo');
+        const resultadoDiv = document.getElementById('resultado');
+        const notaResultado = document.getElementById('nota-resultado');
+        const notaMensaje = document.getElementById('nota-mensaje');
+        
+        // Elementos del menú
+        const menuLinks = document.querySelectorAll('.menu a');
+        const calcLink = document.getElementById('calc-link');
+        const infoLink = document.getElementById('info-link');
+        const formulaLink = document.getElementById('formula-link');
+        const instruccionesLink = document.getElementById('instrucciones-link');
+        
+        // Elementos de las secciones
+        const calculadoraSection = document.getElementById('calculadora');
+        const informacionSection = document.getElementById('informacion');
+        const formulaSection = document.getElementById('formula');
+        const instruccionesSection = document.getElementById('instrucciones');
+        const pageTitle = document.getElementById('page-title');
+        
+        // Toggle del menú lateral en móviles
+        toggleSidebarBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+        
+        // Cerrar menú al hacer clic en un enlace (en móviles)
+        menuLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.remove('active');
+                }
+            });
+        });
+        
+        // Navegación del menú
+        calcLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            mostrarSeccion('calculadora', 'Calculadora de Nota Deseada');
+            setActiveLink(calcLink);
+        });
+        
+        infoLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            mostrarSeccion('informacion', 'Información del Sistema');
+            setActiveLink(infoLink);
+        });
+        
+        formulaLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            mostrarSeccion('formula', 'Fórmula de Cálculo');
+            setActiveLink(formulaLink);
+        });
+        
+        instruccionesLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            mostrarSeccion('instrucciones', 'Instrucciones de Uso');
+            setActiveLink(instruccionesLink);
+        });
+        
+        // Función para mostrar la sección seleccionada
+        function mostrarSeccion(seccionId, titulo) {
+            // Ocultar todas las secciones
+            calculadoraSection.style.display = 'none';
+            informacionSection.style.display = 'none';
+            formulaSection.style.display = 'none';
+            instruccionesSection.style.display = 'none';
+            
+            // Mostrar la sección seleccionada
+            document.getElementById(seccionId).style.display = 'block';
+            document.getElementById(seccionId).classList.add('fade-in');
+            
+            // Cambiar el título de la página
+            pageTitle.textContent = titulo;
+            
+            // Remover animación después de que termine
+            setTimeout(() => {
+                document.getElementById(seccionId).classList.remove('fade-in');
+            }, 500);
+        }
+        
+        // Función para establecer el enlace activo
+        function setActiveLink(activeLink) {
+            menuLinks.forEach(link => link.classList.remove('active'));
+            activeLink.classList.add('active');
+        }
+        
+        // Calcular la nota necesaria
+        calcularBtn.addEventListener('click', () => {
+            // Obtener valores de los inputs
+            const q1 = parseFloat(document.getElementById('q1').value) || 0;
+            const q2 = parseFloat(document.getElementById('q2').value) || 0;
+            const q3 = parseFloat(document.getElementById('q3').value) || 0;
+            const q4 = parseFloat(document.getElementById('q4').value) || 0;
+            const p1 = parseFloat(document.getElementById('p1').value) || 0;
+            const p2 = parseFloat(document.getElementById('p2').value) || 0;
+            const p3 = parseFloat(document.getElementById('p3').value) || 0;
+            
+            // Validar que las notas estén entre 0 y 5
+            const notas = [q1, q2, q3, q4, p1, p2, p3];
+            const notasInvalidas = notas.filter(nota => nota < 0 || nota > 5);
+            
+            if (notasInvalidas.length > 0) {
+                alert('Por favor, ingresa notas válidas entre 0 y 5.');
+                return;
+            }
+            
+            // Realizar el cálculo según la fórmula
+            // xn = 3 - (Q1+Q2+Q3+Q4)*0.05 - (P1+P2+P3)*0.20
+            // x = xn / 0.20
+            const sumaQuices = q1 + q2 + q3 + q4;
+            const sumaParciales = p1 + p2 + p3;
+            
+            const xn = 3 - (sumaQuices * 0.05) - (sumaParciales * 0.20);
+            const x = xn / 0.20;
+            
+            // Mostrar resultado
+            notaResultado.textContent = x.toFixed(3);
+            resultadoDiv.style.display = 'block';
+            
+            // Añadir mensaje según el resultado
+            if (x < 0) {
+                notaMensaje.textContent = '¡Felicidades! Ya tienes aprobado el curso.';
+                notaMensaje.style.color = '#27ae60';
+            } else if (x <= 2.5) {
+                notaMensaje.textContent = 'Es una nota alcanzable. ¡Tú puedes!';
+                notaMensaje.style.color = '#27ae60';
+            } else if (x <= 3.5) {
+                notaMensaje.textContent = 'Necesitas un buen desempeño, pero es posible.';
+                notaMensaje.style.color = '#f39c12';
+            } else if (x <= 5.0) {
+                notaMensaje.textContent = 'Será un reto, pero con dedicación lo lograrás.';
+                notaMensaje.style.color = '#e74c3c';
+            } else {
+                notaMensaje.textContent = 'Necesitas más de la nota máxima (5.0). Considera otras opciones.';
+                notaMensaje.style.color = '#c0392b';
+            }
+        });
+        
+        // Limpiar campos
+        limpiarBtn.addEventListener('click', () => {
+            document.getElementById('q1').value = '';
+            document.getElementById('q2').value = '';
+            document.getElementById('q3').value = '';
+            document.getElementById('q4').value = '';
+            document.getElementById('p1').value = '';
+            document.getElementById('p2').value = '';
+            document.getElementById('p3').value = '';
+            
+            resultadoDiv.style.display = 'none';
+            
+            // Enfocar en el primer campo
+            document.getElementById('q1').focus();
+        });
+        
+        // Cargar ejemplo
+        ejemploBtn.addEventListener('click', () => {
+            document.getElementById('q1').value = '4.2';
+            document.getElementById('q2').value = '3.8';
+            document.getElementById('q3').value = '4.0';
+            document.getElementById('q4').value = '3.5';
+            document.getElementById('p1').value = '3.0';
+            document.getElementById('p2').value = '4.0';
+            document.getElementById('p3').value = '3.7';
+            
+            resultadoDiv.style.display = 'none';
+            
+            // Calcular automáticamente el ejemplo
+            setTimeout(() => {
+                calcularBtn.click();
+            }, 300);
+        });
+        
+        // Permitir calcular con la tecla Enter
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && (e.target.tagName === 'INPUT')) {
+                calcularBtn.click();
+            }
+        });
+        
+        // Inicializar la aplicación
+        window.addEventListener('DOMContentLoaded', () => {
+            // Mostrar la sección de calculadora por defecto
+            mostrarSeccion('calculadora', 'Calculadora de Nota Deseada');
+            setActiveLink(calcLink);
+            
+            // Añadir placeholder dinámico
+            const inputs = document.querySelectorAll('input[type="number"]');
+            inputs.forEach(input => {
+                // Ejemplo de placeholder aleatorio
+                const ejemplos = ['4.2', '3.8', '4.0', '3.5', '3.0', '4.0', '3.7'];
+                const randomIndex = Math.floor(Math.random() * ejemplos.length);
+                input.placeholder = `Ej: ${ejemplos[randomIndex]}`;
+            });
+        });
+        
+        // Cerrar menú al hacer clic fuera en móviles
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 768 && 
+                !sidebar.contains(e.target) && 
+                !toggleSidebarBtn.contains(e.target) && 
+                sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
